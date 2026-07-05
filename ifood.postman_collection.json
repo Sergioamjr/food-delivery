@@ -1,0 +1,306 @@
+{
+  "info": {
+    "name": "iFood Delivery Platform",
+    "description": "Endpoints for the food-delivery monorepo. Use 'API Gateway' folder for the normal flow (proxied through api-gateway on :3000). Direct service folders hit each service port directly, bypassing the gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:3000" },
+    { "key": "userServiceUrl", "value": "http://localhost:3001" },
+    { "key": "orderServiceUrl", "value": "http://localhost:3003" },
+    { "key": "restaurantServiceUrl", "value": "http://localhost:3007" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "restaurantId", "value": "" },
+    { "key": "menuItemId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "API Gateway",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gatewayUrl}}/health", "host": ["{{gatewayUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "Auth - Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "  pm.collectionVariables.set('userId', body.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{gatewayUrl}}/auth/register", "host": ["{{gatewayUrl}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"name\": \"Test User\",\n  \"password\": \"password123\",\n  \"role\": \"customer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Auth - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "  pm.collectionVariables.set('userId', body.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{gatewayUrl}}/auth/login", "host": ["{{gatewayUrl}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{gatewayUrl}}/users/{{userId}}", "host": ["{{gatewayUrl}}"], "path": ["users", "{{userId}}"] }
+          }
+        },
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('orderId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{gatewayUrl}}/orders", "host": ["{{gatewayUrl}}"], "path": ["orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{userId}}\",\n  \"restaurantId\": \"11111111-1111-1111-1111-111111111111\",\n  \"items\": [\n    { \"productId\": \"22222222-2222-2222-2222-222222222222\", \"quantity\": 2, \"unitPrice\": 15.5 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Order By Id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gatewayUrl}}/orders/{{orderId}}", "host": ["{{gatewayUrl}}"], "path": ["orders", "{{orderId}}"] }
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{gatewayUrl}}/orders/{{orderId}}/status", "host": ["{{gatewayUrl}}"], "path": ["orders", "{{orderId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Service (direct :3001)",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": { "raw": "{{userServiceUrl}}/health", "host": ["{{userServiceUrl}}"], "path": ["health"] } } },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{userServiceUrl}}/auth/register", "host": ["{{userServiceUrl}}"], "path": ["auth", "register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"direct@example.com\",\n  \"name\": \"Direct User\",\n  \"password\": \"password123\",\n  \"role\": \"customer\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{userServiceUrl}}/auth/login", "host": ["{{userServiceUrl}}"], "path": ["auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"direct@example.com\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{userServiceUrl}}/users/{{userId}}", "host": ["{{userServiceUrl}}"], "path": ["users", "{{userId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order Service (direct :3003)",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": { "raw": "{{orderServiceUrl}}/health", "host": ["{{orderServiceUrl}}"], "path": ["health"] } } },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{orderServiceUrl}}/orders", "host": ["{{orderServiceUrl}}"], "path": ["orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{userId}}\",\n  \"restaurantId\": \"11111111-1111-1111-1111-111111111111\",\n  \"items\": [\n    { \"productId\": \"22222222-2222-2222-2222-222222222222\", \"quantity\": 2, \"unitPrice\": 15.5 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Order By Id",
+          "request": { "method": "GET", "url": { "raw": "{{orderServiceUrl}}/orders/{{orderId}}", "host": ["{{orderServiceUrl}}"], "path": ["orders", "{{orderId}}"] } }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{orderServiceUrl}}/orders/{{orderId}}/status", "host": ["{{orderServiceUrl}}"], "path": ["orders", "{{orderId}}", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Management (direct :3007)",
+      "item": [
+        {
+          "name": "Create Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{restaurantServiceUrl}}/restaurants", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants"] },
+            "body": { "mode": "raw", "raw": "{\n  \"ownerId\": \"{{userId}}\",\n  \"name\": \"Pizza Place\",\n  \"description\": \"Best pizza in town\"\n}" }
+          }
+        },
+        {
+          "name": "List Restaurants",
+          "request": { "method": "GET", "url": { "raw": "{{restaurantServiceUrl}}/restaurants", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants"] } }
+        },
+        {
+          "name": "Get Restaurant By Id",
+          "request": { "method": "GET", "url": { "raw": "{{restaurantServiceUrl}}/restaurants/{{restaurantId}}", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants", "{{restaurantId}}"] } }
+        },
+        {
+          "name": "Add Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{restaurantServiceUrl}}/restaurants/{{restaurantId}}/items", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants", "{{restaurantId}}", "items"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Margherita Pizza\",\n  \"description\": \"Tomato, mozzarella, basil\",\n  \"price\": 15.5\n}" }
+          }
+        },
+        {
+          "name": "List Menu Items",
+          "request": { "method": "GET", "url": { "raw": "{{restaurantServiceUrl}}/restaurants/{{restaurantId}}/items", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants", "{{restaurantId}}", "items"] } }
+        },
+        {
+          "name": "Update Menu Item",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{restaurantServiceUrl}}/restaurants/{{restaurantId}}/items/{{menuItemId}}", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants", "{{restaurantId}}", "items", "{{menuItemId}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 17.0,\n  \"available\": false\n}" }
+          }
+        },
+        {
+          "name": "Remove Menu Item",
+          "request": { "method": "DELETE", "url": { "raw": "{{restaurantServiceUrl}}/restaurants/{{restaurantId}}/items/{{menuItemId}}", "host": ["{{restaurantServiceUrl}}"], "path": ["restaurants", "{{restaurantId}}", "items", "{{menuItemId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Service (direct :3007)",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": { "raw": "{{restaurantServiceUrl}}/health", "host": ["{{restaurantServiceUrl}}"], "path": ["health"] } } },
+        {
+          "name": "Receive Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{restaurantServiceUrl}}/orders", "host": ["{{restaurantServiceUrl}}"], "path": ["orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"customerId\": \"{{userId}}\",\n  \"restaurantId\": \"11111111-1111-1111-1111-111111111111\",\n  \"items\": [\n    { \"menuItemId\": \"22222222-2222-2222-2222-222222222222\", \"name\": \"Pizza\", \"quantity\": 2, \"unitPrice\": 15.5 }\n  ],\n  \"totalAmount\": 31.0\n}"
+            }
+          }
+        },
+        {
+          "name": "List Restaurant Orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{restaurantServiceUrl}}/orders?restaurantId=11111111-1111-1111-1111-111111111111",
+              "host": ["{{restaurantServiceUrl}}"],
+              "path": ["orders"],
+              "query": [{ "key": "restaurantId", "value": "11111111-1111-1111-1111-111111111111" }]
+            }
+          }
+        },
+        {
+          "name": "Get Order By Id",
+          "request": { "method": "GET", "url": { "raw": "{{restaurantServiceUrl}}/orders/{{orderId}}", "host": ["{{restaurantServiceUrl}}"], "path": ["orders", "{{orderId}}"] } }
+        },
+        {
+          "name": "Accept or Reject Order",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{restaurantServiceUrl}}/orders/{{orderId}}/decision", "host": ["{{restaurantServiceUrl}}"], "path": ["orders", "{{orderId}}", "decision"] },
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"accept\"\n}" }
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{restaurantServiceUrl}}/orders/{{orderId}}/status", "host": ["{{restaurantServiceUrl}}"], "path": ["orders", "{{orderId}}", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"preparing\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other Services - not testable yet",
+      "description": "delivery-service is a placeholder stub (console.log only, no HTTP server bound - no endpoint to call). notification-service has no REST routes. payment-service exposes no REST API at all (pure SQS consumer). Nothing to add here until those get real implementations.",
+      "item": []
+    }
+  ]
+}
