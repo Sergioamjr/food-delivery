@@ -1,7 +1,6 @@
 {
   "name": "food-delivery",
   "private": true,
-  "packageManager": "npm@11.6.2",
   "workspaces": [
     "apps/*",
     "services/*",
@@ -10,10 +9,16 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "lint": "oxlint .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
   },
   "devDependencies": {
+    "oxfmt": "^0.57.0",
+    "oxlint": "^1.72.0",
     "turbo": "latest",
     "typescript": "^5.0.0"
-  }
+  },
+  "packageManager": "npm@11.6.2"
 }

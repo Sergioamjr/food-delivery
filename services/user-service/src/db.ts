@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Pool } from "pg";
 
 // Pool keeps connections open and reuses them across requests.
 // Creating a new connection per request is expensive (~100ms handshake).

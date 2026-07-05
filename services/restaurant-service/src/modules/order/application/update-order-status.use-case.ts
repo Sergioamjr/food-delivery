@@ -19,9 +19,7 @@ export class UpdateOrderStatusUseCase {
 
   async execute(id: string, status: string): Promise<RestaurantOrder | null> {
     if (!UPDATEABLE_ORDER_STATUSES.includes(status as UpdateableOrderStatus)) {
-      throw new Error(
-        `Invalid status. Must be one of: ${UPDATEABLE_ORDER_STATUSES.join(", ")}`,
-      );
+      throw new Error(`Invalid status. Must be one of: ${UPDATEABLE_ORDER_STATUSES.join(", ")}`);
     }
 
     const order = await this.orderRepository.findById(id);
@@ -31,10 +29,7 @@ export class UpdateOrderStatusUseCase {
       throw new Error(`Cannot move order from ${order.status} to ${status}`);
     }
 
-    const updated = await this.orderRepository.updateStatus(
-      id,
-      status as UpdateableOrderStatus,
-    );
+    const updated = await this.orderRepository.updateStatus(id, status as UpdateableOrderStatus);
     if (updated) await this.eventPublisher.publishOrderStatusUpdated(updated);
     return updated;
   }

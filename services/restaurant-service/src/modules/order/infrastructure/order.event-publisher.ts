@@ -64,10 +64,7 @@ export class OrderEventPublisher implements IOrderEventPublisher {
     await this.publish(event, process.env.ORDER_STATUS_UPDATED_TOPIC_ARN);
   }
 
-  private async publish(
-    event: { type: string },
-    topicArn: string | undefined,
-  ): Promise<void> {
+  private async publish(event: { type: string }, topicArn: string | undefined): Promise<void> {
     await sns.send(
       new PublishCommand({
         TopicArn: topicArn,

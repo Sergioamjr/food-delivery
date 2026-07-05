@@ -19,19 +19,11 @@ export class CreateOrderUseCase {
   async execute(input: CreateOrderInput): Promise<Order> {
     const { customerId, restaurantId, items } = input;
 
-    if (
-      !customerId ||
-      !restaurantId ||
-      !Array.isArray(items) ||
-      items.length === 0
-    ) {
+    if (!customerId || !restaurantId || !Array.isArray(items) || items.length === 0) {
       throw new Error("Missing required fields");
     }
 
-    const totalAmount = items.reduce(
-      (sum, item) => sum + item.quantity * item.unitPrice,
-      0,
-    );
+    const totalAmount = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 
     const order: Order = {
       id: uuidv4(),
