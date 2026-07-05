@@ -8,10 +8,10 @@
     "test": "jest --runInBand"
   },
   "dependencies": {
-    "@food-delivery/shared-types": "*",
-    "@food-delivery/event-schemas": "*",
-    "@aws-sdk/client-sqs": "^3.0.0",
     "@aws-sdk/client-sns": "^3.0.0",
+    "@aws-sdk/client-sqs": "^3.0.0",
+    "@food-delivery/event-schemas": "*",
+    "@food-delivery/shared-types": "*",
     "dotenv": "^16.6.1",
     "express": "^4.18.0",
     "pg": "^8.11.0",
@@ -32,6 +32,9 @@
   },
   "jest": {
     "preset": "ts-jest",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "testPathIgnorePatterns": [
+      "<rootDir>/dist/"
+    ]
   }
 }

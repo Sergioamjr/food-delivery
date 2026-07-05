@@ -17,15 +17,15 @@
 
 ## 2. Services
 
-| Service | Responsibility | Communicates via |
-|---|---|---|
-| **user-service** | Auth, customer/driver/restaurant profiles | REST (inbound) |
-| **restaurant-service** | Restaurant catalog, menus, availability | REST (inbound), SQS (consumer) |
-| **order-service** | Order lifecycle: placed → confirmed → ready → delivered | REST (inbound), SNS (publisher), SQS (consumer) |
-| **payment-service** | Charge customer, refunds, payment status | SQS (consumer), SNS (publisher) |
-| **delivery-service** | Driver assignment, tracking, delivery status | SQS (consumer), SNS (publisher) |
-| **notification-service** | Email/SMS/push — reacts to events only, never called directly | SQS (consumer) |
-| **api-gateway** | Single HTTP entry point, routes to services | REST (outbound), circuit breaker |
+| Service                  | Responsibility                                                | Communicates via                                |
+| ------------------------ | ------------------------------------------------------------- | ----------------------------------------------- |
+| **user-service**         | Auth, customer/driver/restaurant profiles                     | REST (inbound)                                  |
+| **restaurant-service**   | Restaurant catalog, menus, availability                       | REST (inbound), SQS (consumer)                  |
+| **order-service**        | Order lifecycle: placed → confirmed → ready → delivered       | REST (inbound), SNS (publisher), SQS (consumer) |
+| **payment-service**      | Charge customer, refunds, payment status                      | SQS (consumer), SNS (publisher)                 |
+| **delivery-service**     | Driver assignment, tracking, delivery status                  | SQS (consumer), SNS (publisher)                 |
+| **notification-service** | Email/SMS/push — reacts to events only, never called directly | SQS (consumer)                                  |
+| **api-gateway**          | Single HTTP entry point, routes to services                   | REST (outbound), circuit breaker                |
 
 ---
 
@@ -33,11 +33,11 @@
 
 **Single demo app** — one React app with three split-screen panels side by side. No login, no auth. The viewer watches the full order lifecycle play out in real time across all three panels simultaneously.
 
-| Panel | Perspective | Interactions |
-|---|---|---|
-| **Customer** | Left | Browse menu, place order, see status updates in real time |
-| **Restaurant** | Center | See incoming order appear, click "Preparing", click "Ready for pickup" |
-| **Driver** | Right | See pickup request appear, click "Picked up", click "Delivered" |
+| Panel          | Perspective | Interactions                                                           |
+| -------------- | ----------- | ---------------------------------------------------------------------- |
+| **Customer**   | Left        | Browse menu, place order, see status updates in real time              |
+| **Restaurant** | Center      | See incoming order appear, click "Preparing", click "Ready for pickup" |
+| **Driver**     | Right       | See pickup request appear, click "Picked up", click "Delivered"        |
 
 **Key UX goal:** user triggers an action in one panel (e.g. place order) and watches the ripple effect appear in the other panels automatically — powered by real backend events via polling or WebSocket.
 
@@ -45,7 +45,7 @@ No authentication. No session management. Hardcoded mock customer/restaurant/dri
 
 Each panel is an independent React component. Deployed as one app to S3 + CloudFront.
 
-> **Note for Plan 3 (UI phase):** Design as a single-page "event visualizer". Real-time updates via polling the order status endpoint every 2s (simple) or WebSocket (stretch goal). Focus on making the event flow *visible* — status changes should animate or highlight to show causality.
+> **Note for Plan 3 (UI phase):** Design as a single-page "event visualizer". Real-time updates via polling the order status endpoint every 2s (simple) or WebSocket (stretch goal). Focus on making the event flow _visible_ — status changes should animate or highlight to show causality.
 
 ---
 
@@ -167,16 +167,16 @@ No central orchestrator. Each service reacts to events and publishes its own. Or
 
 AWS updated free tier on July 15, 2025. New accounts use a **credit-based model** instead of the old hours-based model.
 
-| Resource | Type | Details |
-|---|---|---|
-| **ECS** | Always free | No ECS charge — pay only for EC2 underneath |
-| **EC2** | Credit-based | Covered by $200 credits (6 months) |
-| **RDS t3.micro** | Credit-based | Covered by $200 credits (6 months) |
-| **SQS** | Always free | 1M requests/month, permanent |
-| **SNS** | Always free | 1M publishes/month, permanent |
-| **CloudFront** | Always free | 100GB transfer + 1M requests/month, permanent |
-| **API Gateway** | 12-month | 1M REST calls/month for 12 months |
-| **S3** | Credit-based | Covered by $200 credits (6 months) |
+| Resource         | Type         | Details                                       |
+| ---------------- | ------------ | --------------------------------------------- |
+| **ECS**          | Always free  | No ECS charge — pay only for EC2 underneath   |
+| **EC2**          | Credit-based | Covered by $200 credits (6 months)            |
+| **RDS t3.micro** | Credit-based | Covered by $200 credits (6 months)            |
+| **SQS**          | Always free  | 1M requests/month, permanent                  |
+| **SNS**          | Always free  | 1M publishes/month, permanent                 |
+| **CloudFront**   | Always free  | 100GB transfer + 1M requests/month, permanent |
+| **API Gateway**  | 12-month     | 1M REST calls/month for 12 months             |
+| **S3**           | Credit-based | Covered by $200 credits (6 months)            |
 
 **Credit validity:** $200 credits expire 6 months after account creation. After expiry, SQS/SNS/CloudFront remain free; EC2/RDS/S3/API Gateway incur normal charges.
 
@@ -193,6 +193,7 @@ AWS updated free tier on July 15, 2025. New accounts use a **credit-based model*
 - Set AWS billing alerts at $10 and $50 to avoid surprise charges
 
 **Estimated AWS usage per testing session (2-3 hours):**
+
 - EC2 t2.micro: ~$0.012/hr × 2 = ~$0.07/session
 - RDS t3.micro: ~$0.017/hr = ~$0.05/session
 - SQS/SNS/CloudFront/API Gateway: negligible at study traffic
@@ -204,6 +205,7 @@ $200 credits cover ~1,400 hours of EC2+RDS combined — plenty for 6 months of s
 ## 8. Local Development
 
 `docker-compose.yml` runs:
+
 - All 6 services
 - LocalStack (emulates SQS, SNS, S3 locally — zero AWS cost during dev)
 - PostgreSQL (one container, multiple schemas)
@@ -214,16 +216,16 @@ Developers never need AWS credentials to run the project locally.
 
 ## 9. Patterns to Study
 
-| Pattern | Where applied |
-|---|---|
-| Saga (choreography) | Order → Payment → Delivery flow |
-| Event-driven architecture | SNS/SQS async communication |
-| Circuit breaker | `http-client` package on REST calls |
-| Dead-letter queue | SQS DLQ for failed message handling |
-| Database per service | Each service owns its schema |
-| API Gateway pattern | Single entry point, internal routing |
-| Auto-scaling | CloudWatch + ECS scaling policies |
-| Infrastructure as Code | Terraform for all AWS resources |
+| Pattern                   | Where applied                        |
+| ------------------------- | ------------------------------------ |
+| Saga (choreography)       | Order → Payment → Delivery flow      |
+| Event-driven architecture | SNS/SQS async communication          |
+| Circuit breaker           | `http-client` package on REST calls  |
+| Dead-letter queue         | SQS DLQ for failed message handling  |
+| Database per service      | Each service owns its schema         |
+| API Gateway pattern       | Single entry point, internal routing |
+| Auto-scaling              | CloudWatch + ECS scaling policies    |
+| Infrastructure as Code    | Terraform for all AWS resources      |
 
 ---
 

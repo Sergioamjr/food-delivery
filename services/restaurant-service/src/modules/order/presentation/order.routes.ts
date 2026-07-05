@@ -15,10 +15,7 @@ export function orderRoutes(router: Router): void {
   const getOrderUseCase = new GetOrderUseCase(orderRepository);
   const listOrdersUseCase = new ListOrdersUseCase(orderRepository);
   const respondToOrderUseCase = new RespondToOrderUseCase(orderRepository, eventPublisher);
-  const updateOrderStatusUseCase = new UpdateOrderStatusUseCase(
-    orderRepository,
-    eventPublisher,
-  );
+  const updateOrderStatusUseCase = new UpdateOrderStatusUseCase(orderRepository, eventPublisher);
 
   // Receive an order from a customer (via order-service)
   router.post("/", async (req: Request, res: Response) => {

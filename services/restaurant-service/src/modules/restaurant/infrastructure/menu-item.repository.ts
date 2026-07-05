@@ -48,9 +48,7 @@ export class MenuItemRepository implements IMenuItemRepositoryInterface {
     ][];
     if (entries.length === 0) return this.findById(id);
 
-    const setClauses = entries.map(
-      ([key], index) => `${UPDATABLE_COLUMNS[key]} = $${index + 1}`,
-    );
+    const setClauses = entries.map(([key], index) => `${UPDATABLE_COLUMNS[key]} = $${index + 1}`);
     const values = entries.map(([, value]) => value);
 
     const result = await pool.query(

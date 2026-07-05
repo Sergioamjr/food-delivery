@@ -11,14 +11,7 @@ type Order = {
   restaurantId: string;
   items: OrderItem[];
   totalAmount: number;
-  status:
-    | "placed"
-    | "confirmed"
-    | "preparing"
-    | "ready"
-    | "picked_up"
-    | "delivered"
-    | "cancelled";
+  status: "placed" | "confirmed" | "preparing" | "ready" | "picked_up" | "delivered" | "cancelled";
   createdAt: Date;
   updatedAt: Date;
 };

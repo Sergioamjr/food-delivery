@@ -1,6 +1,8 @@
 import { MenuItem } from "./restaurant.entity";
 
-export type MenuItemUpdate = Partial<Pick<MenuItem, "name" | "description" | "price" | "available">>;
+export type MenuItemUpdate = Partial<
+  Pick<MenuItem, "name" | "description" | "price" | "available">
+>;
 
 export interface IMenuItemRepositoryInterface {
   create(item: MenuItem): Promise<void>;

@@ -16,13 +16,7 @@ export class ReceiveOrderUseCase {
   async execute(input: ReceiveOrderInput): Promise<RestaurantOrder> {
     const { orderId, restaurantId, customerId, items, totalAmount } = input;
 
-    if (
-      !orderId ||
-      !restaurantId ||
-      !customerId ||
-      !Array.isArray(items) ||
-      items.length === 0
-    ) {
+    if (!orderId || !restaurantId || !customerId || !Array.isArray(items) || items.length === 0) {
       throw new Error("Missing required fields");
     }
 

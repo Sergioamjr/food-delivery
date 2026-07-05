@@ -31,10 +31,7 @@ export class OrderRepository implements IOrderRepositoryInterface {
     return result.rows.map((row) => this.mapRow(row));
   }
 
-  async updateStatus(
-    id: string,
-    status: UpdateableOrderStatus,
-  ): Promise<RestaurantOrder | null> {
+  async updateStatus(id: string, status: UpdateableOrderStatus): Promise<RestaurantOrder | null> {
     return this.setStatus(id, status);
   }
 
@@ -53,10 +50,7 @@ export class OrderRepository implements IOrderRepositoryInterface {
     return this.mapRow(result.rows[0]);
   }
 
-  private async setStatus(
-    id: string,
-    status: string,
-  ): Promise<RestaurantOrder | null> {
+  private async setStatus(id: string, status: string): Promise<RestaurantOrder | null> {
     const result = await pool.query(
       `UPDATE restaurant_orders SET status = $1, updated_at = NOW()
        WHERE id = $2

@@ -1,12 +1,6 @@
 import { OrderItem } from "@food-delivery/shared-types";
 
-export const ORDER_STATUSES = [
-  "pending",
-  "confirmed",
-  "rejected",
-  "preparing",
-  "ready",
-] as const;
+export const ORDER_STATUSES = ["pending", "confirmed", "rejected", "preparing", "ready"] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 

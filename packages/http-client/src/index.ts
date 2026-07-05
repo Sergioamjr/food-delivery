@@ -1,11 +1,11 @@
-import axios, { AxiosInstance } from 'axios';
-import CircuitBreaker from 'opossum';
+import axios, { AxiosInstance } from "axios";
+import CircuitBreaker from "opossum";
 
 export interface HttpClientOptions {
   circuitBreaker?: {
     errorThresholdPercentage: number; // % failures to open circuit
-    resetTimeout: number;             // ms before trying again
-    volumeThreshold: number;          // min requests before circuit can open
+    resetTimeout: number; // ms before trying again
+    volumeThreshold: number; // min requests before circuit can open
   };
 }
 
@@ -34,13 +34,11 @@ export function createHttpClient(baseURL: string, options: HttpClientOptions = {
   }
 
   return {
-    get: <T>(path: string) =>
-      withBreaker(() => instance.get<T>(path).then(r => r.data)),
+    get: <T>(path: string) => withBreaker(() => instance.get<T>(path).then((r) => r.data)),
     post: <T>(path: string, body: unknown) =>
-      withBreaker(() => instance.post<T>(path, body).then(r => r.data)),
+      withBreaker(() => instance.post<T>(path, body).then((r) => r.data)),
     put: <T>(path: string, body: unknown) =>
-      withBreaker(() => instance.put<T>(path, body).then(r => r.data)),
-    delete: <T>(path: string) =>
-      withBreaker(() => instance.delete<T>(path).then(r => r.data)),
+      withBreaker(() => instance.put<T>(path, body).then((r) => r.data)),
+    delete: <T>(path: string) => withBreaker(() => instance.delete<T>(path).then((r) => r.data)),
   };
 }

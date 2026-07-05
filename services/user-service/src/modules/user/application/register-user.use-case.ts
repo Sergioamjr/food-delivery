@@ -22,7 +22,13 @@ export class RegisterUserUseCase {
     }
 
     const passwordHash = await this.passwordHasher.hash(password);
-    const user = await this.userRepository.create({ id: uuidv4(), email, name, passwordHash, role });
+    const user = await this.userRepository.create({
+      id: uuidv4(),
+      email,
+      name,
+      passwordHash,
+      role,
+    });
     const token = this.tokenService.sign({ userId: user.id, email: user.email, role: user.role });
 
     return { token, user };

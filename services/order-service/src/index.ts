@@ -23,7 +23,10 @@ async function main() {
 
   if (process.env.ORDER_QUEUE_URL) {
     const updateOrderStatusUseCase = new UpdateOrderStatusUseCase(new OrderRepository());
-    const consumer = new RestaurantOrderConsumer(updateOrderStatusUseCase, process.env.ORDER_QUEUE_URL);
+    const consumer = new RestaurantOrderConsumer(
+      updateOrderStatusUseCase,
+      process.env.ORDER_QUEUE_URL,
+    );
     consumer.start();
   }
 }

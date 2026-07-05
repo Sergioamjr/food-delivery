@@ -3,6 +3,7 @@
 ### Goal
 
 This project has the objective to apply different technologies and architectures that I've been studing lately, such as:
+
 - AWS (ECS EC2, RDS, SQS, SNS, API Gateway, S3, CloudFront)
 - Microservices
 - Event-Driven Architecture
@@ -43,6 +44,7 @@ An user will be created and logged automatically when they access the app, it's 
 ### Implementation steps
 
 Lets implement the API first in this order.
+
 - User-service.
 - Order-service.
 - Payment-service.
@@ -50,6 +52,7 @@ Lets implement the API first in this order.
 - Delivery-service.
 
 The UI will be done later in this order:
+
 - Client view.
 - Restaurant View.
 - Delivery View.
